@@ -1,0 +1,323 @@
+{
+  "info": {
+    "name": "SOLECRAFT E-Commerce API Collection",
+    "description": "Complete REST API collection for SOLECRAFT Full-Stack Footwear E-Commerce Platform.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Customer\",\n  \"email\": \"postman.customer@solecraft.com\",\n  \"password\": \"Customer@123\",\n  \"phone\": \"9876543210\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Admin (saves adminToken)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Login 200', () => pm.response.to.have.status(200));",
+                "const json = pm.response.json();",
+                "pm.environment.set('adminToken', json.accessToken);"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@solecraft.com\",\n  \"password\": \"Admin@123\"\n}" }
+          }
+        },
+        {
+          "name": "Login Manager (saves managerToken)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Login 200', () => pm.response.to.have.status(200));",
+                "pm.environment.set('managerToken', pm.response.json().accessToken);"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"manager@solecraft.com\",\n  \"password\": \"Manager@123\"\n}" }
+          }
+        },
+        {
+          "name": "Login Customer (saves customerToken)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Login 200', () => pm.response.to.have.status(200));",
+                "pm.environment.set('customerToken', pm.response.json().accessToken);"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"customer@solecraft.com\",\n  \"password\": \"Customer@123\"\n}" }
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/forgot-password",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"customer@solecraft.com\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Categories & Products",
+      "item": [
+        {
+          "name": "Public - Get Active Categories",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/categories" }
+        },
+        {
+          "name": "Admin - Create Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/categories",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Trail Running\",\n  \"description\": \"All-terrain grip footwear\"\n}" }
+          }
+        },
+        {
+          "name": "Public - Search & Filter Products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products?page=0&size=12&sort=price,asc&inStockOnly=true"
+          }
+        },
+        {
+          "name": "Admin - Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Solecraft Apex Pro\",\n  \"slug\": \"solecraft-apex-pro\",\n  \"shortDescription\": \"Lightweight road shoe\",\n  \"description\": \"Responsive midsole foam\",\n  \"price\": 4999.00,\n  \"brand\": \"Solecraft\",\n  \"categoryId\": {{categoryId}},\n  \"featured\": true,\n  \"variants\": [\n    { \"sku\": \"SC-APX-9-BLK\", \"size\": \"9\", \"color\": \"Black\", \"stockQuantity\": 15 }\n  ],\n  \"images\": [\n    { \"imageUrl\": \"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800\", \"altText\": \"Apex Pro\", \"primaryImage\": true, \"displayOrder\": 1 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin - Add Variant",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/variants",
+            "body": { "mode": "raw", "raw": "{\n  \"sku\": \"SC-APX-10-WHT\",\n  \"size\": \"10\",\n  \"color\": \"White\",\n  \"price\": 5199.00,\n  \"stockQuantity\": 10\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Inventory",
+      "item": [
+        {
+          "name": "Get Inventory Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{managerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/inventory/summary"
+          }
+        },
+        {
+          "name": "Get Low Stock Alerts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{managerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/inventory/low-stock"
+          }
+        },
+        {
+          "name": "Adjust Stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/v1/inventory/adjustments",
+            "body": { "mode": "raw", "raw": "{\n  \"variantId\": {{variantId}},\n  \"operation\": \"ADD\",\n  \"quantity\": 10,\n  \"reason\": \"Restock shipment\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Customer Cart, Wishlist & Profile",
+      "item": [
+        {
+          "name": "Get Cart",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/customer/cart"
+          }
+        },
+        {
+          "name": "Add Item to Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/v1/customer/cart/items",
+            "body": { "mode": "raw", "raw": "{\n  \"variantId\": {{variantId}},\n  \"quantity\": 1\n}" }
+          }
+        },
+        {
+          "name": "Add to Wishlist",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/v1/customer/wishlist",
+            "body": { "mode": "raw", "raw": "{\n  \"productId\": {{productId}}\n}" }
+          }
+        },
+        {
+          "name": "Create Delivery Address",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/v1/customer/addresses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Aarav Sharma\",\n  \"phone\": \"9876543210\",\n  \"addressLine1\": \"12 MG Road\",\n  \"city\": \"Bengaluru\",\n  \"state\": \"Karnataka\",\n  \"postalCode\": \"560001\",\n  \"country\": \"India\",\n  \"addressType\": \"HOME\",\n  \"defaultAddress\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Orders, Payments, Shipping & Reviews",
+      "item": [
+        {
+          "name": "Customer - Place Order (Checkout)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/v1/customer/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentMethod\": \"COD\",\n  \"idempotencyKey\": \"pm-order-001\",\n  \"shippingAddress\": {\n    \"fullName\": \"Aarav Sharma\",\n    \"phone\": \"9876543210\",\n    \"addressLine1\": \"12 MG Road\",\n    \"city\": \"Bengaluru\",\n    \"state\": \"Karnataka\",\n    \"postalCode\": \"560001\",\n    \"country\": \"India\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Customer - Initiate Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/v1/customer/payments",
+            "body": { "mode": "raw", "raw": "{\n  \"orderId\": {{orderId}},\n  \"paymentMethod\": \"ONLINE\"\n}" }
+          }
+        },
+        {
+          "name": "Admin/Manager - Create Shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/shipments",
+            "body": { "mode": "raw", "raw": "{\n  \"orderId\": {{orderId}},\n  \"shippingProvider\": \"Solecraft Express\"\n}" }
+          }
+        },
+        {
+          "name": "Customer - Track Order",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/customer/orders/{{orderId}}/tracking"
+          }
+        },
+        {
+          "name": "Customer - Submit Verified Review",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/v1/customer/reviews",
+            "body": { "mode": "raw", "raw": "{\n  \"productId\": {{productId}},\n  \"orderId\": {{orderId}},\n  \"rating\": 5,\n  \"title\": \"Great comfort\",\n  \"comment\": \"Excellent cushioning and grip.\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Dashboards & Reports",
+      "item": [
+        {
+          "name": "Admin Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/dashboard"
+          }
+        },
+        {
+          "name": "Manager Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{managerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/manager/dashboard"
+          }
+        },
+        {
+          "name": "Customer Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/customer/dashboard"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# Backend (Java / Spring Boot / Maven)
+solecraft-backend/target/
+solecraft-backend/.mvn/
+solecraft-backend/.settings/
+solecraft-backend/.classpath
+solecraft-backend/.project
+
+# Frontend (React / Node)
+solecraft-frontend/node_modules/
+solecraft-frontend/dist/
+solecraft-frontend/build/
+solecraft-frontend/.env
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
